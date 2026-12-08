@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New Hope Academy — School Management & Enrollment System (SQL Connect)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F4F8FB;
+      color: #0F172A;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F4F8FB;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    .fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-[#1BA1E2]/20 selection:text-[#054A91]">
+
+  <!-- Main Application Root -->
+  <div id="app" class="min-h-screen flex flex-col">
+    <!-- Initial Loading Screen -->
+    <div class="flex-1 flex flex-col items-center justify-center p-6">
+      <div class="w-14 h-14 border-4 border-[#054A91] border-t-[#41C37E] rounded-full animate-spin mb-4"></div>
+      <p class="text-sm font-semibold text-[#054A91]">Connecting to New Hope Academy PostgreSQL Database...</p>
+      <p class="text-xs text-slate-500 mt-1">Initializing Firebase SQL Connect & Role Access Matrix</p>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Custom Modal Overlay (No browser alert/confirm used) -->
+  <div id="modal-overlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+    <div id="modal-content" class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full max-h-[90vh] overflow-y-auto fade-in"></div>
+  </div>
+
+  <!-- Separated ES Modules Entry Point -->
+  <script type="module">
+    import {
+      state,
+      canAccessPage,
+      canAccessSubPage,
+      syncAllSqlTables,
+      showToast,
+      setPageRenderer,
+      renderApp,
+      initSqlConnect
+    } from './core/app-core.js';
+
+    import { AppShell } from './components/app-shell.js';
+    import { LoginPage } from './pages/login.page.js';
+    import { DashboardPage } from './pages/dashboard.page.js';
+    import { RegistrationPage } from './pages/registration.page.js';
+    import { StudentsPage } from './pages/students.page.js';
+    import { StaffPage } from './pages/staff.page.js';
+    import { TutorPage } from './pages/tutor.page.js';
+    import { AcademicsPage } from './pages/academics.page.js';
+
+    // =========================================================================
+    // ROUTER & GLOBAL EVENT DELEGATION
+    // =========================================================================
+    const AppRouter = {
+      navigateTo(page) {
+        if (!canAccessPage(page)) {
+          showToast('Access Denied for your assigned role.', 'error');
+          return;
+        }
+        state.currentPage = page;
+        state.sidebarOpen = false;
+        renderApp();
+      },
+
+      setSubPage(page, subPage) {
+        if (!canAccessPage(page) || !canAccessSubPage(page, subPage)) {
+          showToast('Access Denied for this section.', 'error');
+          return;
+        }
+        state.currentPage = page;
+        state.subPages[page] = subPage;
+        state.sidebarOpen = false;
+        renderApp();
+      },
+
+      toggleSidebar() {
+        state.sidebarOpen = !state.sidebarOpen;
+        renderApp();
+      },
+
+      async refreshSql() {
+        try {
+          await syncAllSqlTables();
+          showToast('Synced latest rows from PostgreSQL SQL Connect.', 'success');
+        } catch (err) {
+          showToast(`Sync failed: ${err.message}`, 'error');
+        }
+      },
+
+      logout() {
+        state.currentUser = null;
+        state.currentPage = 'dashboard';
+        state.sidebarOpen = false;
+        renderApp();
+        showToast('Signed out securely.', 'info');
+      }
+    };
+
+    // Expose modules globally for inline onclick attributes in HTML templates
+    window.AppRouter = AppRouter;
+    window.LoginPage = LoginPage;
+    window.RegistrationPage = RegistrationPage;
+    window.StudentsPage = StudentsPage;
+    window.StaffPage = StaffPage;
+    window.TutorPage = TutorPage;
+    window.AcademicsPage = AcademicsPage;
+
+    // Register page renderer inside app-core so SQL sync triggers UI updates
+    setPageRenderer(() => {
+      if (!state.currentUser) {
+        return LoginPage.render();
+      }
+      let pageContent = '';
+      switch (state.currentPage) {
+        case 'registration':
+          pageContent = RegistrationPage.render();
+          break;
+        case 'students':
+          pageContent = StudentsPage.render();
+          break;
+        case 'staff':
+          pageContent = StaffPage.render();
+          break;
+        case 'tutor':
+          pageContent = TutorPage.render();
+          break;
+        case 'academics':
+          pageContent = AcademicsPage.render();
+          break;
+        case 'dashboard':
+        default:
+          pageContent = DashboardPage.render();
+          break;
+      }
+      return AppShell.render(pageContent);
+    });
+
+    // Global Form Submit Delegation
+    document.addEventListener('submit', (e) => {
+      const form = e.target;
+      if (!form || !form.id) return;
+      e.preventDefault();
+
+      if (form.id === 'login-form') LoginPage.handleSubmit(form);
+      else if (form.id === 'new-student-form') RegistrationPage.handleNewStudentSubmit(form);
+      else if (form.id === 'old-student-form') RegistrationPage.handleOldStudentSubmit(form);
+      else if (form.id === 'or-receipt-form') RegistrationPage.confirmOfficialReceipt(form, form.dataset.studentId);
+      else if (form.id === 'edit-student-form') StudentsPage.handleUpdateStudent(form, form.dataset.studentId);
+      else if (form.id === 'assign-subject-form') StudentsPage.handleAssignSubject(form, form.dataset.studentId);
+      else if (form.id === 'add-staff-form') StaffPage.handleAddStaff(form);
+      else if (form.id === 'add-position-form') StaffPage.handleAddPosition(form);
+      else if (form.id === 'edit-staff-form') StaffPage.handleUpdateStaff(form, form.dataset.empId);
+      else if (form.id === 'tutor-log-form') TutorPage.handleAddTutorLog(form);
+      else if (form.id === 'add-course-form') AcademicsPage.handleAddCourse(form);
+    });
+
+    // Start Firebase SQL Connect immediately whether DOMContentLoaded has already fired or not
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', () => initSqlConnect());
+    } else {
+      initSqlConnect();
+    }
+  </script>
+</body>
+</html>

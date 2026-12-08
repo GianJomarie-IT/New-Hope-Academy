@@ -1,0 +1,66 @@
+query GetAllSchoolData @auth(level: PUBLIC) {
+  empJobPositions {
+    lngEmpPositionID
+    strEmpPosition
+  }
+  employees {
+    lngEmpID
+    strEmpLoginCode
+    strEmpName
+    lngEmpPositionID
+    strEmpPassword
+    strAccess
+    strAssignedBlock
+  }
+  studentInformations {
+    lngStudentID
+    strTitle
+    strFirstName
+    strLastName
+    strAddress1
+    strAddress2
+    strCity
+    strCounty
+    strPostCode
+    strCountry
+    strTelephone
+    strAltTelephone
+    hypEmailAddress
+    dtmDOB
+    dtmEnrolled
+    dtmLastChanged
+    strUpdatedBy
+    strGradeLevel
+    strAssignedBlock
+    strStudentType
+    strEnrollmentStatus
+    strOfficialReceiptNo
+  }
+  courseLists {
+    lngCourseID
+    strCourseDescription
+    curCourseCost
+    intCourseDurationYears
+    memNotes
+  }
+  linkStudentCourses {
+    strLinkID
+    lngStudentID
+    lngCourseID
+    dteCourseStartDate
+    ysnCourseComplete
+    lngAppointedTutorID
+  }
+  contactTypes {
+    lngContactTypeID
+    strContactType
+  }
+  contacts {
+    lngContactID
+    lngStudentID
+    lngContactTypeID
+    dteContactDate
+    lngEmployeeID
+    memContactDetails
+  }
+}

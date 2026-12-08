@@ -1,0 +1,12 @@
+specVersion: "v1"
+serviceId: "new-hope-academy-vcm-service"
+location: "asia-southeast2"
+schema:
+  source: "./schema"
+  datasource:
+    postgresql:
+      database: "fdcdb"
+      cloudSql:
+        instanceId: "new-hope-academy-vcm-instance"
+      schemaValidation: "STRICT"
+connectorDirs: ["./connector"]

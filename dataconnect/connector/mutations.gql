@@ -1,0 +1,217 @@
+# Job Positions
+mutation UpsertEmpJobPosition($lngEmpPositionID: Int!, $strEmpPosition: String!) @auth(level: PUBLIC) {
+  empJobPosition_upsert(data: {
+    lngEmpPositionID: $lngEmpPositionID
+    strEmpPosition: $strEmpPosition
+  })
+}
+
+# Employees
+mutation UpsertEmployee(
+  $lngEmpID: Int!
+  $strEmpLoginCode: String!
+  $strEmpName: String!
+  $lngEmpPositionID: Int!
+  $strEmpPassword: String!
+  $strAccess: String!
+  $strAssignedBlock: String!
+) @auth(level: PUBLIC) {
+  employee_upsert(data: {
+    lngEmpID: $lngEmpID
+    strEmpLoginCode: $strEmpLoginCode
+    strEmpName: $strEmpName
+    lngEmpPositionID: $lngEmpPositionID
+    strEmpPassword: $strEmpPassword
+    strAccess: $strAccess
+    strAssignedBlock: $strAssignedBlock
+  })
+}
+
+mutation UpdateEmployee(
+  $lngEmpID: Int!
+  $strAccess: String!
+  $strAssignedBlock: String!
+  $strEmpPassword: String!
+) @auth(level: PUBLIC) {
+  employee_update(
+    key: { lngEmpID: $lngEmpID }
+    data: {
+      strAccess: $strAccess
+      strAssignedBlock: $strAssignedBlock
+      strEmpPassword: $strEmpPassword
+    }
+  )
+}
+
+mutation DeleteEmployee($lngEmpID: Int!) @auth(level: PUBLIC) {
+  employee_delete(key: { lngEmpID: $lngEmpID })
+}
+
+# Student Information
+mutation UpsertStudentInformation(
+  $lngStudentID: Int!
+  $strTitle: String!
+  $strFirstName: String!
+  $strLastName: String!
+  $strAddress1: String!
+  $strAddress2: String
+  $strCity: String!
+  $strCounty: String
+  $strPostCode: String
+  $strCountry: String
+  $strTelephone: String!
+  $strAltTelephone: String
+  $hypEmailAddress: String!
+  $dtmDOB: String!
+  $dtmEnrolled: String!
+  $dtmLastChanged: String!
+  $strUpdatedBy: String!
+  $strGradeLevel: String!
+  $strAssignedBlock: String!
+  $strStudentType: String!
+  $strEnrollmentStatus: String!
+  $strOfficialReceiptNo: String
+) @auth(level: PUBLIC) {
+  studentInformation_upsert(data: {
+    lngStudentID: $lngStudentID
+    strTitle: $strTitle
+    strFirstName: $strFirstName
+    strLastName: $strLastName
+    strAddress1: $strAddress1
+    strAddress2: $strAddress2
+    strCity: $strCity
+    strCounty: $strCounty
+    strPostCode: $strPostCode
+    strCountry: $strCountry
+    strTelephone: $strTelephone
+    strAltTelephone: $strAltTelephone
+    hypEmailAddress: $hypEmailAddress
+    dtmDOB: $dtmDOB
+    dtmEnrolled: $dtmEnrolled
+    dtmLastChanged: $dtmLastChanged
+    strUpdatedBy: $strUpdatedBy
+    strGradeLevel: $strGradeLevel
+    strAssignedBlock: $strAssignedBlock
+    strStudentType: $strStudentType
+    strEnrollmentStatus: $strEnrollmentStatus
+    strOfficialReceiptNo: $strOfficialReceiptNo
+  })
+}
+
+mutation UpdateStudentInformation(
+  $lngStudentID: Int!
+  $strFirstName: String
+  $strLastName: String
+  $strAssignedBlock: String
+  $strGradeLevel: String
+  $strStudentType: String
+  $strTelephone: String
+  $hypEmailAddress: String
+  $strEnrollmentStatus: String
+  $strOfficialReceiptNo: String
+  $dtmLastChanged: String!
+  $strUpdatedBy: String!
+) @auth(level: PUBLIC) {
+  studentInformation_update(
+    key: { lngStudentID: $lngStudentID }
+    data: {
+      strFirstName: $strFirstName
+      strLastName: $strLastName
+      strAssignedBlock: $strAssignedBlock
+      strGradeLevel: $strGradeLevel
+      strStudentType: $strStudentType
+      strTelephone: $strTelephone
+      hypEmailAddress: $hypEmailAddress
+      strEnrollmentStatus: $strEnrollmentStatus
+      strOfficialReceiptNo: $strOfficialReceiptNo
+      dtmLastChanged: $dtmLastChanged
+      strUpdatedBy: $strUpdatedBy
+    }
+  )
+}
+
+mutation DeleteStudentInformation($lngStudentID: Int!) @auth(level: PUBLIC) {
+  studentInformation_delete(key: { lngStudentID: $lngStudentID })
+}
+
+# Course List
+mutation UpsertCourseList(
+  $lngCourseID: Int!
+  $strCourseDescription: String!
+  $curCourseCost: Float!
+  $intCourseDurationYears: Int!
+  $memNotes: String
+) @auth(level: PUBLIC) {
+  courseList_upsert(data: {
+    lngCourseID: $lngCourseID
+    strCourseDescription: $strCourseDescription
+    curCourseCost: $curCourseCost
+    intCourseDurationYears: $intCourseDurationYears
+    memNotes: $memNotes
+  })
+}
+
+mutation DeleteCourseList($lngCourseID: Int!) @auth(level: PUBLIC) {
+  courseList_delete(key: { lngCourseID: $lngCourseID })
+}
+
+# Student-Course Junction Links
+mutation UpsertLinkStudentCourse(
+  $strLinkID: String!
+  $lngStudentID: Int!
+  $lngCourseID: Int!
+  $dteCourseStartDate: String!
+  $ysnCourseComplete: Boolean!
+  $lngAppointedTutorID: Int
+) @auth(level: PUBLIC) {
+  linkStudentCourse_upsert(data: {
+    strLinkID: $strLinkID
+    lngStudentID: $lngStudentID
+    lngCourseID: $lngCourseID
+    dteCourseStartDate: $dteCourseStartDate
+    ysnCourseComplete: $ysnCourseComplete
+    lngAppointedTutorID: $lngAppointedTutorID
+  })
+}
+
+mutation UpdateLinkStudentCourse($strLinkID: String!, $ysnCourseComplete: Boolean!) @auth(level: PUBLIC) {
+  linkStudentCourse_update(
+    key: { strLinkID: $strLinkID }
+    data: { ysnCourseComplete: $ysnCourseComplete }
+  )
+}
+
+mutation DeleteLinkStudentCourse($strLinkID: String!) @auth(level: PUBLIC) {
+  linkStudentCourse_delete(key: { strLinkID: $strLinkID })
+}
+
+# Contact Types
+mutation UpsertContactType($lngContactTypeID: Int!, $strContactType: String!) @auth(level: PUBLIC) {
+  contactType_upsert(data: {
+    lngContactTypeID: $lngContactTypeID
+    strContactType: $strContactType
+  })
+}
+
+# Contacts
+mutation UpsertContact(
+  $lngContactID: Int!
+  $lngStudentID: Int!
+  $lngContactTypeID: Int!
+  $dteContactDate: String!
+  $lngEmployeeID: Int!
+  $memContactDetails: String!
+) @auth(level: PUBLIC) {
+  contact_upsert(data: {
+    lngContactID: $lngContactID
+    lngStudentID: $lngStudentID
+    lngContactTypeID: $lngContactTypeID
+    dteContactDate: $dteContactDate
+    lngEmployeeID: $lngEmployeeID
+    memContactDetails: $memContactDetails
+  })
+}
+
+mutation DeleteContact($lngContactID: Int!) @auth(level: PUBLIC) {
+  contact_delete(key: { lngContactID: $lngContactID })
+}

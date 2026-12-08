@@ -1,0 +1,84 @@
+# 1. Job Positions Lookup Table
+type EmpJobPosition @table(name: "tblEmpJobPosition", singular: "empJobPosition", plural: "empJobPositions", key: ["lngEmpPositionID"]) {
+  lngEmpPositionID: Int! @col(name: "lngEmpPositionID")
+  strEmpPosition: String! @col(name: "strEmpPosition")
+}
+
+# 2. Employees & Faculty Table (FK -> tblEmpJobPosition)
+type Employees @table(name: "tblEmployees", singular: "employee", plural: "employees", key: ["lngEmpID"]) {
+  lngEmpID: Int! @col(name: "lngEmpID")
+  strEmpLoginCode: String! @col(name: "strEmpLoginCode")
+  strEmpName: String! @col(name: "strEmpName")
+  position: EmpJobPosition! @ref(fields: "lngEmpPositionID", references: "lngEmpPositionID")
+  lngEmpPositionID: Int! @col(name: "lngEmpPositionID")
+  strEmpPassword: String! @col(name: "strEmpPassword")
+  strAccess: String! @col(name: "strAccess")
+  strAssignedBlock: String! @col(name: "strAssignedBlock")
+}
+
+# 3. Student Master Information Table
+type StudentInformation @table(name: "tblStudentInformation", singular: "studentInformation", plural: "studentInformations", key: ["lngStudentID"]) {
+  lngStudentID: Int! @col(name: "lngStudentID")
+  strTitle: String! @col(name: "strTitle")
+  strFirstName: String! @col(name: "strFirstName")
+  strLastName: String! @col(name: "strLastName")
+  strAddress1: String! @col(name: "strAddress1")
+  strAddress2: String @col(name: "strAddress2")
+  strCity: String! @col(name: "strCity")
+  strCounty: String @col(name: "strCounty")
+  strPostCode: String @col(name: "strPostCode")
+  strCountry: String @col(name: "strCountry")
+  strTelephone: String! @col(name: "strTelephone")
+  strAltTelephone: String @col(name: "strAltTelephone")
+  hypEmailAddress: String! @col(name: "hypEmailAddress")
+  dtmDOB: String! @col(name: "dtmDOB")
+  dtmEnrolled: String! @col(name: "dtmEnrolled")
+  dtmLastChanged: String! @col(name: "dtmLastChanged")
+  strUpdatedBy: String! @col(name: "strUpdatedBy")
+  strGradeLevel: String! @col(name: "strGradeLevel")
+  strAssignedBlock: String! @col(name: "strAssignedBlock")
+  strStudentType: String! @col(name: "strStudentType")
+  strEnrollmentStatus: String! @col(name: "strEnrollmentStatus")
+  strOfficialReceiptNo: String @col(name: "strOfficialReceiptNo")
+}
+
+# 4. Elementary Subjects / Course Catalog Table
+type CourseList @table(name: "tblCourseList", singular: "courseList", plural: "courseLists", key: ["lngCourseID"]) {
+  lngCourseID: Int! @col(name: "lngCourseID")
+  strCourseDescription: String! @col(name: "strCourseDescription")
+  curCourseCost: Float! @col(name: "curCourseCost")
+  intCourseDurationYears: Int! @col(name: "intCourseDurationYears")
+  memNotes: String @col(name: "memNotes")
+}
+
+# 5. Student-Course Junction Table (FKs -> Student, Course, Appointed Tutor)
+type LinkStudentCourse @table(name: "tblLINKStudent_Course", singular: "linkStudentCourse", plural: "linkStudentCourses", key: ["strLinkID"]) {
+  strLinkID: String! @col(name: "strLinkID")
+  student: StudentInformation! @ref(fields: "lngStudentID", references: "lngStudentID")
+  lngStudentID: Int! @col(name: "lngStudentID")
+  course: CourseList! @ref(fields: "lngCourseID", references: "lngCourseID")
+  lngCourseID: Int! @col(name: "lngCourseID")
+  dteCourseStartDate: String! @col(name: "dteCourseStartDate")
+  ysnCourseComplete: Boolean! @col(name: "ysnCourseComplete")
+  appointedTutor: Employees @ref(fields: "lngAppointedTutorID", references: "lngEmpID")
+  lngAppointedTutorID: Int @col(name: "lngAppointedTutorID")
+}
+
+# 6. Contact Types Lookup Table
+type ContactType @table(name: "tblContactType", singular: "contactType", plural: "contactTypes", key: ["lngContactTypeID"]) {
+  lngContactTypeID: Int! @col(name: "lngContactTypeID")
+  strContactType: String! @col(name: "strContactType")
+}
+
+# 7. Administrative & Parent-Teacher Contact Logs Table (FKs -> Student, ContactType, Employee)
+type Contacts @table(name: "tblContacts", singular: "contact", plural: "contacts", key: ["lngContactID"]) {
+  lngContactID: Int! @col(name: "lngContactID")
+  student: StudentInformation! @ref(fields: "lngStudentID", references: "lngStudentID")
+  lngStudentID: Int! @col(name: "lngStudentID")
+  contactType: ContactType! @ref(fields: "lngContactTypeID", references: "lngContactTypeID")
+  lngContactTypeID: Int! @col(name: "lngContactTypeID")
+  dteContactDate: String! @col(name: "dteContactDate")
+  employee: Employees! @ref(fields: "lngEmployeeID", references: "lngEmpID")
+  lngEmployeeID: Int! @col(name: "lngEmployeeID")
+  memContactDetails: String! @col(name: "memContactDetails")
+}
